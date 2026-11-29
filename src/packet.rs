@@ -161,7 +161,7 @@ impl<'a> St0601Packet<'a> {
     /// and BER length. Its checksum cannot be verified.
     pub fn from_value(value: &'a [u8]) -> St0601Packet<'a> {
         St0601Packet {
-            value: misb::st0601::Packet::from_body(value).body(),
+            value,
             checksum: St0601Checksum::Unverifiable,
         }
     }
