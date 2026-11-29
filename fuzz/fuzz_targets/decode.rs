@@ -1,7 +1,9 @@
 #![no_main]
 
 use libfuzzer_sys::fuzz_target;
-use motion_imagery_metadata::{Pack, St0601Value, St0903GeoPoint, St0903TargetItem, St0903VmtiItem};
+use motion_imagery_metadata::{
+    Pack, St0601Packet, St0601Value, St0903GeoPoint, St0903TargetItem, St0903VmtiItem,
+};
 
 const TARGET_ITEMS: [St0903TargetItem; 13] = [
     St0903TargetItem::PercentageOfTargetPixels,
@@ -43,8 +45,45 @@ fn exercise_pack(pack: Pack<'_>) {
     let _ = format!("{:?}", pack.view_domain());
 }
 
+fn exercise_packet(packet: &St0601Packet<'_>) {
+    let _ = format!("{packet:?}");
+    let _ = packet.checksum().name();
+    let _ = packet.value().len();
+    for item in packet.items() {
+        match item {
+            Ok(item) => {
+                let _ = item.name();
+                let _ = format!("{:?}", item.value());
+            }
+            Err(error) => {
+                let _ = error.name();
+            }
+        }
+    }
+    let _ = packet.timestamp();
+    let _ = packet.version();
+    let _ = packet.sensor_position();
+    let _ = packet.frame_center();
+    let _ = packet.target_location();
+    let _ = packet.corners();
+    let _ = packet.platform_heading();
+    let _ = packet.platform_pitch();
+    let _ = packet.platform_roll();
+    let _ = packet.sensor_relative_azimuth();
+    let _ = packet.sensor_relative_elevation();
+    let _ = packet.sensor_relative_roll();
+    let _ = packet.horizontal_field_of_view();
+    let _ = packet.vertical_field_of_view();
+    let _ = packet.slant_range();
+    let _ = packet.aimpoint();
+}
+
 fuzz_target!(|input: (u32, &[u8])| {
     let (extra_tag, value) = input;
+    if let Ok((packet, _)) = St0601Packet::parse(value) {
+        exercise_packet(&packet);
+    }
+    exercise_packet(&St0601Packet::from_value(value));
     for tag in (0..=u32::from(u8::MAX)).chain([extra_tag]) {
         let decoded = motion_imagery_metadata::decode(tag, value);
         let _ = format!("{decoded:?}");

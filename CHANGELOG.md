@@ -5,6 +5,26 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- `St0601Packet`: one whole ST 0601 packet, read with `St0601Packet::parse`
+  (key, BER length and value; returns the bytes used) or wrapped from a bare
+  Local Set value with `St0601Packet::from_value`. Framing and the checksum
+  come from `misb`.
+- `St0601Checksum` (`Valid`, `Invalid { stored, computed }`, `Absent`,
+  `Unverifiable`). A bad checksum is reported here and does not fail the parse.
+- `St0601Packet::items()`: the items in wire order as `St0601Item` (tag, raw
+  bytes, name, decoded value). After a framing error the iterator yields one
+  `St0601ItemError` and then ends.
+- Packet getters for the common ST 0601 fields: timestamp, version, sensor
+  position, frame centre, target location, corners, platform heading, pitch
+  and roll, sensor relative azimuth, elevation and roll, horizontal and
+  vertical field of view, and slant range.
+- `std` feature (off by default): `St0601Packet::aimpoint()` returning
+  `St0601Aimpoint` with its `St0601AimSource`.
+
 ## [0.2.0] - 2026-11-23
 
 ### Added

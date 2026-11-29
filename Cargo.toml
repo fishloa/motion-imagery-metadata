@@ -27,6 +27,8 @@ jiff = { version = "1", default-features = false }
 
 [features]
 default = []
+# Aimpoints: the geodesy that `misb` gates behind its own `std` feature.
+std = ["misb/std"]
 
 [lints.rust]
 unsafe_code = "deny"

@@ -12,6 +12,7 @@ libfuzzer-sys = "0.4"
 
 [dependencies.motion-imagery-metadata]
 path = ".."
+features = ["std"]
 
 [[bin]]
 name = "decode"

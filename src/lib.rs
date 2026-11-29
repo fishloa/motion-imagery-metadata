@@ -11,11 +11,13 @@
 //!
 //! # Scope
 //!
-//! This crate decodes item *values*. KLV framing (SMPTE ST 336 / ST 0107: the
-//! Universal Label, BER length, BER-OID tags and the UAS Local Set item loop)
-//! lives in `transmux`; a caller that already has a `transmux::klv::LocalSetItem`
-//! enables that crate's `motion-imagery-metadata` feature and calls
-//! `LocalSetItem::value_typed()`, which delegates here.
+//! This crate decodes item *values* with [`decode`], and whole packets with
+//! [`St0601Packet`]: its 16-byte key, BER length, checksum verdict and items.
+//! KLV framing of the stream itself (SMPTE ST 336 / ST 0107: the Universal
+//! Label, the packet loop over a byte stream) is still the caller's; a caller
+//! that already has a `transmux::klv::LocalSetItem` enables that crate's
+//! `motion-imagery-metadata` feature and calls `LocalSetItem::value_typed()`,
+//! which delegates here.
 //!
 //! # Delegation
 //!
@@ -52,11 +54,17 @@
 extern crate alloc;
 
 mod geo;
+mod packet;
 mod packs;
 mod st0102;
 mod st0903;
 
 pub use geo::GeoPoint;
+#[cfg(feature = "std")]
+pub use packet::{St0601AimSource, St0601Aimpoint};
+pub use packet::{
+    St0601Checksum, St0601Item, St0601ItemError, St0601Items, St0601Packet, St0601PacketError,
+};
 pub use packs::{
     St0601ActivePayloads, St0601AirbaseLocations, St0601ControlCommand, St0601CountryCodes,
     St0601FrameRate, St0601HorizonPixelPack, St0601Oids, St0601Payload, St0601Payloads,
@@ -279,6 +287,12 @@ fn is_pack(tag: u32) -> bool {
     )
 }
 
+fn timestamp_from_micros(micros: u64) -> Option<jiff::Timestamp> {
+    i64::try_from(micros)
+        .ok()
+        .and_then(|micros| jiff::Timestamp::from_microsecond(micros).ok())
+}
+
 /// Decode one MISB ST 0601 Local Set item value.
 ///
 /// `tag` is the item's BER-OID tag and `value` its own value bytes (without
@@ -294,15 +308,10 @@ pub fn decode(tag: u32, value: &[u8]) -> St0601Value<'_> {
         Value::Text(_) => core::str::from_utf8(value)
             .map(St0601Value::Text)
             .unwrap_or(St0601Value::Invalid),
-        Value::Time(micros) => {
-            let instant = i64::try_from(micros)
-                .ok()
-                .and_then(|micros| jiff::Timestamp::from_microsecond(micros).ok());
-            match instant {
-                Some(ts) => St0601Value::Time(ts),
-                None => St0601Value::Invalid,
-            }
-        }
+        Value::Time(micros) => match timestamp_from_micros(micros) {
+            Some(ts) => St0601Value::Time(ts),
+            None => St0601Value::Invalid,
+        },
         Value::Security(set) => St0601Value::Nested(NestedSet {
             standard: NestedStandard::Security,
             raw: value,
