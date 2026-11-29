@@ -58,6 +58,7 @@ mod packet;
 mod packs;
 mod st0102;
 mod st0903;
+mod telemetry;
 
 pub use geo::GeoPoint;
 #[cfg(feature = "std")]
@@ -80,6 +81,7 @@ pub use st0903::{
     St0903SeriesError, St0903Target, St0903TargetError, St0903TargetItem, St0903Targets,
     St0903Vmti, St0903VmtiItem,
 };
+pub use telemetry::{Attitude, FieldOfView, Gimbal, TelemetrySample};
 
 use broadcast_common::impl_spec_display;
 

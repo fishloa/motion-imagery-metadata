@@ -24,6 +24,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   vertical field of view, and slant range.
 - `std` feature (off by default): `St0601Packet::aimpoint()` returning
   `St0601Aimpoint` with its `St0601AimSource`.
+- `TelemetrySample`, a format-neutral timed sample from
+  `St0601Packet::telemetry()`: timestamp, position, `Attitude`, `Gimbal`,
+  `FieldOfView`, frame centre and footprint. Angles are degrees and distances
+  metres.
 
 ## [0.2.0] - 2026-11-23
 

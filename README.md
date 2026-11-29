@@ -18,13 +18,45 @@ let heading = decode(5, &[0x71, 0xC2]);
 assert!(matches!(heading, St0601Value::Number(degrees) if (degrees - 159.9744).abs() < 1e-3));
 ```
 
-The same code is built as the `readme` example.
+A whole packet, with its key and BER length, goes through `St0601Packet`:
+
+```rust
+use motion_imagery_metadata::{St0601Checksum, St0601Packet};
+
+let klv = include_bytes!(concat!(
+    env!("CARGO_MANIFEST_DIR"),
+    "/fixtures/misb/DynamicOnlyMISMMSPacketData.bin"
+));
+let (packet, used) = St0601Packet::parse(klv).expect("an ST 0601 packet");
+assert_eq!(used, klv.len());
+assert_eq!(packet.checksum(), St0601Checksum::Valid);
+
+for item in packet.items() {
+    let item = item.expect("a well-formed item");
+    let _ = (item.tag(), item.name(), item.value());
+}
+
+let sample = packet.telemetry();
+assert!(sample.attitude().is_some());
+assert!(sample.timestamp().is_some());
+```
+
+A bad checksum is reported by `checksum()` and does not fail the parse; a value
+already separated from its key goes through `St0601Packet::from_value`, whose
+checksum is `Unverifiable`. `telemetry()` returns a `TelemetrySample`: position,
+attitude, gimbal, field of view, frame centre and footprint, in degrees and
+metres.
+
+The `readme` example runs these blocks as doctests.
 
 ## Scope
 
-This crate decodes item *values*. KLV framing (SMPTE ST 336 / ST 0107: the
-Universal Label, BER length, BER-OID tags and the UAS Local Set item loop) lives
-in `transmux`. Enable that crate's `motion-imagery-metadata` feature to call
+This crate decodes item *values* and whole ST 0601 packets (framing, checksum,
+items and the telemetry getters), delegating to `misb`. KLV framing of the
+stream itself (SMPTE ST 336 / ST 0107: the Universal Label, finding packets in a
+byte stream) is still the caller's. Enable the `std` feature for
+`St0601Packet::aimpoint()`. To consume the stream from `transmux`, enable that
+crate's `motion-imagery-metadata` feature to call
 `LocalSetItem::value_typed()`, which delegates here:
 
 ```toml

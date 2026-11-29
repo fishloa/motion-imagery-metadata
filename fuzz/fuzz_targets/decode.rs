@@ -76,6 +76,7 @@ fn exercise_packet(packet: &St0601Packet<'_>) {
     let _ = packet.vertical_field_of_view();
     let _ = packet.slant_range();
     let _ = packet.aimpoint();
+    let _ = format!("{:?}", packet.telemetry());
 }
 
 fuzz_target!(|input: (u32, &[u8])| {
