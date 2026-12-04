@@ -6,7 +6,7 @@
 //! length; [`St0601Packet::from_value`] wraps a Local Set value the caller has
 //! already separated from its key and length.
 
-use broadcast_common::impl_spec_display;
+use broadcast_core::impl_spec_display;
 use misb::st0601::Tag;
 
 use crate::geo::{self, GeoPoint};

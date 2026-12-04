@@ -83,7 +83,7 @@ pub use st0903::{
 };
 pub use telemetry::{Attitude, FieldOfView, Gimbal, TelemetrySample};
 
-use broadcast_common::impl_spec_display;
+use broadcast_core::impl_spec_display;
 
 #[cfg(doctest)]
 #[doc = include_str!("../README.md")]

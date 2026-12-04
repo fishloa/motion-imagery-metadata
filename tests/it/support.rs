@@ -1,5 +1,5 @@
-use broadcast_common::Parse;
 use broadcast_common::klv::{KlvItem, decode_ber_length};
+use broadcast_core::Parse;
 
 const BER_OID_CONTINUATION: u8 = 0x80;
 const BER_LOW7_MASK: u8 = 0x7F;
