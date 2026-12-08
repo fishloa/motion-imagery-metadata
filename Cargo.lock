@@ -4,9 +4,9 @@ version = 4
 
 [[package]]
 name = "broadcast-common"
-version = "15.0.0"
+version = "15.2.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "881af0f61726285b43fd5ac6a69b3e9939717a5d00d7bafca9c0cbb474a2f91e"
+checksum = "17a182d3a35f597533d7f1013a3be83250fcc18d67b3ea0352db9428b2465d23"
 dependencies = [
  "broadcast-core",
  "erased-serde",
@@ -18,9 +18,9 @@ dependencies = [
 
 [[package]]
 name = "broadcast-core"
-version = "0.1.0"
+version = "0.1.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "1ab10c2fe0ba3ed2ac9d77fedeaa6ad6c430b6adc391e4c3d1439656d30dbb8c"
+checksum = "5f96aea15e982d130f55daeaaf2eb9aa14a532b0e3cc0b74cb5df3d50727bbf1"
 dependencies = [
  "serde",
 ]
